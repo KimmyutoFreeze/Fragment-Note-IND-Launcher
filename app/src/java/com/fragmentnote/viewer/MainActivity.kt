@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.os.Environment
 import android.provider.Settings
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -21,6 +22,25 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         CrashLogger.install(this)
 
+        val lastCrash = CrashLogger.readLastCrash(this)
+        if (!lastCrash.isNullOrBlank()) {
+            AlertDialog.Builder(this)
+                .setTitle("Log Crash Terakhir")
+                .setMessage(lastCrash)
+                .setCancelable(false)
+                .setPositiveButton("Hapus & Lanjut") { _, _ ->
+                    clearCrashLogs()
+                    continueNormalFlow()
+                }
+                .setNegativeButton("Tutup") { _, _ -> finish() }
+                .show()
+            return
+        }
+
+        continueNormalFlow()
+    }
+
+    private fun continueNormalFlow() {
         recycler = RecyclerView(this).apply {
             layoutManager = GridLayoutManager(this@MainActivity, 3)
         }
@@ -39,8 +59,14 @@ class MainActivity : AppCompatActivity() {
         loadFragments()
     }
 
+    private fun clearCrashLogs() {
+        File(applicationContext.filesDir, "last_crash.txt").delete()
+        File(Environment.getExternalStorageDirectory(), "Download/Hasil_Fragments/crash_log.txt").delete()
+    }
+
     override fun onResume() {
         super.onResume()
+        if (CrashLogger.readLastCrash(this) != null) return
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager()) {
             loadFragments()
         }
