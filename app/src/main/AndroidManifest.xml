@@ -6,6 +6,7 @@
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
 
     <application
+        android:name=".App"
         android:allowBackup="true"
         android:label="Fragments Viewer"
         android:requestLegacyExternalStorage="true"
@@ -25,4 +26,5 @@
             android:name=".ImageViewerActivity"
             android:exported="false" />
     </application>
+
 </manifest>
